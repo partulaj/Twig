@@ -20,14 +20,12 @@ use Twig\Compiler;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class BlockNode extends Node
 {
     public function __construct(string $name, Node $body, int $lineno)
     {
         parent::__construct(['body' => $body], ['name' => $name], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

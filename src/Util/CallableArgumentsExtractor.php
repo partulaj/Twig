@@ -25,12 +25,16 @@ use Twig\TwigCallableInterface;
  */
 final class CallableArgumentsExtractor
 {
+    private Node $node;
+    private TwigCallableInterface $twigCallable;
     private ReflectionCallable $rc;
 
     public function __construct(
-        private Node $node,
-        private TwigCallableInterface $twigCallable,
+        Node $node,
+        TwigCallableInterface $twigCallable
     ) {
+        $this->node = $node;
+        $this->twigCallable = $twigCallable;
         $this->rc = new ReflectionCallable($twigCallable);
     }
 

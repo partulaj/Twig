@@ -19,14 +19,12 @@ use Twig\Compiler;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class SandboxNode extends Node
 {
     public function __construct(Node $body, int $lineno)
     {
         parent::__construct(['body' => $body], [], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

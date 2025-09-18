@@ -32,7 +32,7 @@ final class Profile implements \IteratorAggregate, \Serializable
     {
         $this->template = $template;
         $this->type = $type;
-        $this->name = str_starts_with($name, '__internal_') ? 'INTERNAL' : $name;
+        $this->name = strncmp($name, '__internal_', strlen('__internal_')) === 0 ? 'INTERNAL' : $name;
         $this->enter();
     }
 

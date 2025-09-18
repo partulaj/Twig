@@ -130,19 +130,19 @@ class Error extends \Exception
         }
 
         $dot = false;
-        if (str_ends_with($this->message, '.')) {
+        if (substr_compare($this->message, '.', -strlen('.')) === 0) {
             $this->message = substr($this->message, 0, -1);
             $dot = true;
         }
 
         $questionMark = false;
-        if (str_ends_with($this->message, '?')) {
+        if (substr_compare($this->message, '?', -strlen('?')) === 0) {
             $this->message = substr($this->message, 0, -1);
             $questionMark = true;
         }
 
         if ($this->name) {
-            if (\is_string($this->name) || $this->name instanceof \Stringable) {
+            if (\is_string($this->name) || is_object($this->name) && method_exists($this->name, '__toString')) {
                 $name = \sprintf('"%s"', $this->name);
             } else {
                 $name = json_encode($this->name);
@@ -172,7 +172,7 @@ class Error extends \Exception
         foreach ($backtrace as $trace) {
             if (isset($trace['object']) && $trace['object'] instanceof Template) {
                 $currentClass = \get_class($trace['object']);
-                $isEmbedContainer = null === $templateClass ? false : str_starts_with($templateClass, $currentClass);
+                $isEmbedContainer = null === $templateClass ? false : strncmp($templateClass, $currentClass, strlen($currentClass)) === 0;
                 if (null === $this->name || ($this->name == $trace['object']->getTemplateName() && !$isEmbedContainer)) {
                     $template = $trace['object'];
                     $templateClass = \get_class($trace['object']);

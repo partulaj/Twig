@@ -20,14 +20,12 @@ use Twig\Node\Node;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class LeaveProfileNode extends Node
 {
     public function __construct(string $varName)
     {
         parent::__construct([], ['var_name' => $varName]);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

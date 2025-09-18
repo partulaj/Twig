@@ -27,7 +27,6 @@ use Twig\Source;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 final class ModuleNode extends Node
 {
     /**
@@ -63,12 +62,10 @@ final class ModuleNode extends Node
         // populate the template name of all node children
         $this->setSourceContext($source);
     }
-
     public function setIndex($index)
     {
         $this->setAttribute('index', $index);
     }
-
     public function compile(Compiler $compiler): void
     {
         $this->compileTemplate($compiler);
@@ -77,7 +74,6 @@ final class ModuleNode extends Node
             $compiler->subcompile($template);
         }
     }
-
     protected function compileTemplate(Compiler $compiler)
     {
         if (!$this->getAttribute('index')) {
@@ -106,7 +102,6 @@ final class ModuleNode extends Node
 
         $this->compileClassFooter($compiler);
     }
-
     protected function compileGetParent(Compiler $compiler)
     {
         if (!$this->hasNode('parent')) {
@@ -141,7 +136,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileClassHeader(Compiler $compiler)
     {
         $compiler
@@ -179,7 +173,6 @@ final class ModuleNode extends Node
             ->write("private array \$macros = [];\n\n")
         ;
     }
-
     protected function compileConstructor(Compiler $compiler)
     {
         $compiler
@@ -314,7 +307,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileDisplay(Compiler $compiler)
     {
         $compiler
@@ -361,7 +353,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileClassFooter(Compiler $compiler)
     {
         $compiler
@@ -370,12 +361,10 @@ final class ModuleNode extends Node
             ->write("}\n")
         ;
     }
-
     protected function compileMacros(Compiler $compiler)
     {
         $compiler->subcompile($this->getNode('macros'));
     }
-
     protected function compileGetTemplateName(Compiler $compiler)
     {
         $compiler
@@ -391,7 +380,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileIsTraitable(Compiler $compiler)
     {
         // A template can be used as a trait if:
@@ -446,7 +434,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileDebugInfo(Compiler $compiler)
     {
         $compiler
@@ -460,7 +447,6 @@ final class ModuleNode extends Node
             ->write("}\n\n")
         ;
     }
-
     protected function compileGetSourceContext(Compiler $compiler)
     {
         $compiler
@@ -477,7 +463,6 @@ final class ModuleNode extends Node
             ->write("}\n")
         ;
     }
-
     protected function compileLoadTemplate(Compiler $compiler, $node, $var)
     {
         if ($node instanceof ConstantExpression) {
@@ -494,7 +479,6 @@ final class ModuleNode extends Node
             throw new \LogicException('Trait templates can only be constant nodes.');
         }
     }
-
     private function hasNodeOutputNodes(Node $node): bool
     {
         if ($node instanceof NodeOutputInterface) {

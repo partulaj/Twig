@@ -31,7 +31,7 @@ abstract class CallExpression extends AbstractExpression
         $twigCallable = $this->getTwigCallable();
         $callable = $twigCallable->getCallable();
 
-        if (\is_string($callable) && !str_contains($callable, '::')) {
+        if (\is_string($callable) && strpos($callable, '::') === false) {
             $compiler->raw($callable);
         } else {
             $rc = $this->reflectCallable($twigCallable);
@@ -327,35 +327,40 @@ abstract class CallExpression extends AbstractExpression
     {
         $current = $this->getAttribute('twig_callable');
 
-        $this->setAttribute('twig_callable', match ($this->getAttribute('type')) {
-            'test' => (new TwigTest(
-                $this->getAttribute('name'),
-                $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
-                [
-                    'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
-                ],
-            ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments()),
-            'function' => (new TwigFunction(
-                $this->hasAttribute('name') ? $this->getAttribute('name') : $current->getName(),
-                $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
-                [
-                    'needs_environment' => $this->hasAttribute('needs_environment') ? $this->getAttribute('needs_environment') : $current->needsEnvironment(),
-                    'needs_context' => $this->hasAttribute('needs_context') ? $this->getAttribute('needs_context') : $current->needsContext(),
-                    'needs_charset' => $this->hasAttribute('needs_charset') ? $this->getAttribute('needs_charset') : $current->needsCharset(),
-                    'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
-                ],
-            ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments()),
-            'filter' => (new TwigFilter(
-                $this->getAttribute('name'),
-                $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
-                [
-                    'needs_environment' => $this->hasAttribute('needs_environment') ? $this->getAttribute('needs_environment') : $current->needsEnvironment(),
-                    'needs_context' => $this->hasAttribute('needs_context') ? $this->getAttribute('needs_context') : $current->needsContext(),
-                    'needs_charset' => $this->hasAttribute('needs_charset') ? $this->getAttribute('needs_charset') : $current->needsCharset(),
-                    'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
-                ],
-            ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments()),
-        });
+        $this->setAttribute('twig_callable', (function () use ($current) {
+            switch ($this->getAttribute('type')) {
+                case 'test':
+                    return (new TwigTest(
+                        $this->getAttribute('name'),
+                        $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
+                        [
+                            'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
+                        ],
+                    ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments());
+                case 'function':
+                    return (new TwigFunction(
+                        $this->hasAttribute('name') ? $this->getAttribute('name') : $current->getName(),
+                        $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
+                        [
+                            'needs_environment' => $this->hasAttribute('needs_environment') ? $this->getAttribute('needs_environment') : $current->needsEnvironment(),
+                            'needs_context' => $this->hasAttribute('needs_context') ? $this->getAttribute('needs_context') : $current->needsContext(),
+                            'needs_charset' => $this->hasAttribute('needs_charset') ? $this->getAttribute('needs_charset') : $current->needsCharset(),
+                            'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
+                        ],
+                    ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments());
+                case 'filter':
+                    return (new TwigFilter(
+                        $this->getAttribute('name'),
+                        $this->hasAttribute('callable') ? $this->getAttribute('callable') : $current->getCallable(),
+                        [
+                            'needs_environment' => $this->hasAttribute('needs_environment') ? $this->getAttribute('needs_environment') : $current->needsEnvironment(),
+                            'needs_context' => $this->hasAttribute('needs_context') ? $this->getAttribute('needs_context') : $current->needsContext(),
+                            'needs_charset' => $this->hasAttribute('needs_charset') ? $this->getAttribute('needs_charset') : $current->needsCharset(),
+                            'is_variadic' => $this->hasAttribute('is_variadic') ? $this->getAttribute('is_variadic') : $current->isVariadic(),
+                        ],
+                    ))->withDynamicArguments($this->getAttribute('name'), $this->hasAttribute('dynamic_name') ? $this->getAttribute('dynamic_name') : $current->getDynamicName(), $this->hasAttribute('arguments') ?: $current->getArguments());
+            }
+        })());
 
         return $this->getAttribute('twig_callable');
     }

@@ -430,7 +430,7 @@ class ExpressionParserTest extends TestCase
             public function getTests()
             {
                 return [
-                    new TwigTest('*_foo_*_bar', function ($foo, $bar, $a) {}),
+                    new TwigTest('*_foo_*_bar', function ($foo, $bar, $a): void {}),
                 ];
             }
         });
@@ -445,7 +445,7 @@ class ExpressionParserTest extends TestCase
             public function getFunctions()
             {
                 return [
-                    new TwigFunction('*_foo_*_bar', function ($foo, $bar, $a) {}),
+                    new TwigFunction('*_foo_*_bar', function ($foo, $bar, $a): void {}),
                 ];
             }
         });
@@ -460,7 +460,7 @@ class ExpressionParserTest extends TestCase
             public function getFilters()
             {
                 return [
-                    new TwigFilter('*_foo_*_bar', function ($foo, $bar, $a) {}),
+                    new TwigFilter('*_foo_*_bar', function ($foo, $bar, $a): void {}),
                 ];
             }
         });
@@ -633,8 +633,10 @@ class NotReadyTestExpressionWithNoConstructor extends TestExpression
 
 class ReadyFunctionExpression extends FunctionExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(TwigFunction|string $function, Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigFunction|string $function
+     */
+    public function __construct($function, Node $arguments, int $lineno)
     {
         parent::__construct($function, $arguments, $lineno);
     }
@@ -642,8 +644,10 @@ class ReadyFunctionExpression extends FunctionExpression
 
 class ReadyFilterExpression extends FilterExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigFilter|ConstantExpression $filter, Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigFilter|\Twig\Node\Expression\ConstantExpression $filter
+     */
+    public function __construct(Node $node, $filter, Node $arguments, int $lineno)
     {
         parent::__construct($node, $filter, $arguments, $lineno);
     }
@@ -651,8 +655,10 @@ class ReadyFilterExpression extends FilterExpression
 
 class ReadyTestExpression extends TestExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigTest|string $test, ?Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigTest|string $test
+     */
+    public function __construct(Node $node, $test, ?Node $arguments, int $lineno)
     {
         parent::__construct($node, $test, $arguments, $lineno);
     }

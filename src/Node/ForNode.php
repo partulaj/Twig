@@ -22,11 +22,9 @@ use Twig\Node\Expression\AssignNameExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class ForNode extends Node
 {
     private $loop;
-
     public function __construct(AssignNameExpression $keyTarget, AssignNameExpression $valueTarget, AbstractExpression $seq, ?Node $ifexpr, Node $body, ?Node $else, int $lineno)
     {
         $body = new Node([$body, $this->loop = new ForLoopNode($lineno)]);
@@ -38,7 +36,6 @@ class ForNode extends Node
 
         parent::__construct($nodes, ['with_loop' => true], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

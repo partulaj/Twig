@@ -985,7 +985,7 @@ final class CoreExtension extends AbstractExtension
 
         if (\is_string($compare)) {
             if (\is_string($value) || \is_int($value) || \is_float($value)) {
-                return '' === $value || str_contains($compare, (string) $value);
+                return '' === $value || strpos($compare, (string) $value) !== false;
             }
 
             return false;
@@ -1087,7 +1087,7 @@ final class CoreExtension extends AbstractExtension
      */
     public static function matches(string $regexp, ?string $str): int
     {
-        set_error_handler(function ($t, $m) use ($regexp) {
+        set_error_handler(function ($t, $m) use ($regexp): void {
             throw new RuntimeError(\sprintf('Regexp "%s" passed to "matches" is not valid', $regexp).substr($m, 12));
         });
         try {
@@ -1191,7 +1191,7 @@ final class CoreExtension extends AbstractExtension
             return iterator_count($thing);
         }
 
-        if ($thing instanceof \Stringable) {
+        if (is_object($thing) && method_exists($thing, '__toString')) {
             return mb_strlen((string) $thing, $charset);
         }
 
@@ -1334,7 +1334,7 @@ final class CoreExtension extends AbstractExtension
             return !iterator_count($value);
         }
 
-        if ($value instanceof \Stringable) {
+        if (is_object($value) && method_exists($value, '__toString')) {
             return '' === (string) $value;
         }
 
@@ -1362,8 +1362,24 @@ final class CoreExtension extends AbstractExtension
         if ($value instanceof \Traversable) {
             $value = iterator_to_array($value);
         }
+        $arrayIsListFunction = function (array $array): bool {
+            if (function_exists('array_is_list')) {
+                return array_is_list($array);
+            }
+            if ($array === []) {
+                return true;
+            }
+            $current_key = 0;
+            foreach ($array as $key => $noop) {
+                if ($key !== $current_key) {
+                    return false;
+                }
+                ++$current_key;
+            }
+            return true;
+        };
 
-        return \is_array($value) && array_is_list($value);
+        return \is_array($value) && $arrayIsListFunction($value);
     }
 
     /**
@@ -1387,8 +1403,24 @@ final class CoreExtension extends AbstractExtension
         if ($value instanceof \Traversable) {
             $value = iterator_to_array($value);
         }
+        $arrayIsListFunction = function (array $array): bool {
+            if (function_exists('array_is_list')) {
+                return array_is_list($array);
+            }
+            if ($array === []) {
+                return true;
+            }
+            $current_key = 0;
+            foreach ($array as $key => $noop) {
+                if ($key !== $current_key) {
+                    return false;
+                }
+                ++$current_key;
+            }
+            return true;
+        };
 
-        return (\is_array($value) && !array_is_list($value)) || \is_object($value);
+        return (\is_array($value) && !$arrayIsListFunction($value)) || \is_object($value);
     }
 
     /**
@@ -1478,7 +1510,7 @@ final class CoreExtension extends AbstractExtension
      */
     public static function enumCases(string $enum): array
     {
-        if (!enum_exists($enum)) {
+        if (!class_exists($enum)) {
             throw new RuntimeError(\sprintf('Enum "%s" does not exist.', $enum));
         }
 
@@ -1676,13 +1708,13 @@ final class CoreExtension extends AbstractExtension
                 $classCache[$method] = $method;
                 $classCache[$lcName = $lcMethods[$i]] = $method;
 
-                if ('g' === $lcName[0] && str_starts_with($lcName, 'get')) {
+                if ('g' === $lcName[0] && strncmp($lcName, 'get', strlen('get')) === 0) {
                     $name = substr($method, 3);
                     $lcName = substr($lcName, 3);
-                } elseif ('i' === $lcName[0] && str_starts_with($lcName, 'is')) {
+                } elseif ('i' === $lcName[0] && strncmp($lcName, 'is', strlen('is')) === 0) {
                     $name = substr($method, 2);
                     $lcName = substr($lcName, 2);
-                } elseif ('h' === $lcName[0] && str_starts_with($lcName, 'has')) {
+                } elseif ('h' === $lcName[0] && strncmp($lcName, 'has', strlen('has')) === 0) {
                     $name = substr($method, 3);
                     $lcName = substr($lcName, 3);
                     if (\in_array('is'.$lcName, $lcMethods)) {
@@ -1790,7 +1822,7 @@ final class CoreExtension extends AbstractExtension
         self::checkArrowInSandbox($env, $arrow, 'filter', 'filter');
 
         if (\is_array($array)) {
-            return array_filter($array, $arrow, \ARRAY_FILTER_USE_BOTH);
+            return array_filter($array, $arrow === null ? fn($value, $key): bool => !empty($value) : $arrow, $arrow === null ? ARRAY_FILTER_USE_BOTH : \ARRAY_FILTER_USE_BOTH);
         }
 
         // the IteratorIterator wrapping is needed as some internal PHP classes are \Traversable but do not implement \Iterator

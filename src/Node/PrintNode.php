@@ -21,14 +21,12 @@ use Twig\Node\Expression\AbstractExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class PrintNode extends Node implements NodeOutputInterface
 {
     public function __construct(AbstractExpression $expr, int $lineno)
     {
         parent::__construct(['expr' => $expr], [], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         /** @var AbstractExpression */

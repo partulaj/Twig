@@ -23,8 +23,10 @@ use Twig\TwigFilter;
  */
 class RawFilter extends FilterExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigFilter|ConstantExpression|null $filter = null, ?Node $arguments = null, int $lineno = 0)
+    /**
+     * @param \Twig\TwigFilter|\Twig\Node\Expression\ConstantExpression|null $filter
+     */
+    public function __construct(Node $node, $filter = null, ?Node $arguments = null, int $lineno = 0)
     {
         parent::__construct($node, $filter ?: new TwigFilter('raw', null, ['is_safe' => ['all']]), $arguments ?: new Node(), $lineno ?: $node->getTemplateLine());
     }

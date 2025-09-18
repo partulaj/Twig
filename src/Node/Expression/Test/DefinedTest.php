@@ -37,8 +37,10 @@ use Twig\TwigTest;
  */
 class DefinedTest extends TestExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigTest|string $name, ?Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigTest|string $name
+     */
+    public function __construct(Node $node, $name, ?Node $arguments, int $lineno)
     {
         if ($node instanceof NameExpression) {
             $node->setAttribute('is_defined_test', true);
@@ -56,11 +58,9 @@ class DefinedTest extends TestExpression
         } else {
             throw new SyntaxError('The "defined" test only works with simple variables.', $lineno);
         }
-
         if (\is_string($name) && 'defined' !== $name) {
             trigger_deprecation('twig/twig', '3.12', 'Creating a "DefinedTest" instance with a test name that is not "defined" is deprecated.');
         }
-
         parent::__construct($node, $name, $arguments, $lineno);
     }
 

@@ -20,13 +20,15 @@ use Twig\TwigCallableInterface;
  */
 final class ReflectionCallable
 {
+    private TwigCallableInterface $twigCallable;
     private $reflector;
     private $callable;
     private $name;
 
     public function __construct(
-        private TwigCallableInterface $twigCallable,
+        TwigCallableInterface $twigCallable
     ) {
+        $this->twigCallable = $twigCallable;
         $callable = $twigCallable->getCallable();
         if (\is_string($callable) && false !== $pos = strpos($callable, '::')) {
             $callable = [substr($callable, 0, $pos), substr($callable, 2 + $pos)];
@@ -48,7 +50,7 @@ final class ReflectionCallable
         }
         $this->reflector = $r = new \ReflectionFunction($closure);
 
-        if (str_contains($r->name, '{closure')) {
+        if (strpos($r->name, '{closure') !== false) {
             $this->callable = $callable;
             $this->name = 'Closure';
 

@@ -32,7 +32,7 @@ class EnumCasesFunction extends FunctionExpression
             throw new SyntaxError('The first argument of the "enum_cases" function must be a string.', $this->getTemplateLine(), $this->getSourceContext());
         }
 
-        if (!enum_exists($value)) {
+        if (!class_exists($value)) {
             throw new SyntaxError(\sprintf('The first argument of the "enum_cases" function must be the name of an enum, "%s" given.', $value), $this->getTemplateLine(), $this->getSourceContext());
         }
 

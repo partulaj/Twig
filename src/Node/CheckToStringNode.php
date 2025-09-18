@@ -25,14 +25,12 @@ use Twig\Node\Expression\AbstractExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class CheckToStringNode extends AbstractExpression
 {
     public function __construct(AbstractExpression $expr)
     {
         parent::__construct(['expr' => $expr], [], $expr->getTemplateLine());
     }
-
     public function compile(Compiler $compiler): void
     {
         $expr = $this->getNode('expr');

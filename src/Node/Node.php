@@ -21,7 +21,6 @@ use Twig\Source;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class Node implements \Countable, \IteratorAggregate
 {
     /**
@@ -31,13 +30,11 @@ class Node implements \Countable, \IteratorAggregate
     protected $attributes;
     protected $lineno;
     protected $tag;
-
     private $sourceContext;
     /** @var array<string, NameDeprecation> */
     private $nodeNameDeprecations = [];
     /** @var array<string, NameDeprecation> */
     private $attributeNameDeprecations = [];
-
     /**
      * @param array<string|int, Node> $nodes      An array of named nodes
      * @param array                   $attributes An array of attributes (should not be nodes)
@@ -58,7 +55,6 @@ class Node implements \Countable, \IteratorAggregate
             trigger_deprecation('twig/twig', '3.12', sprintf('The "tag" constructor argument of the "%s" class is deprecated and ignored (check which TokenParser class set it to "%s"), the tag is now automatically set by the Parser when needed.', static::class, func_get_arg(3) ?: 'null'));
         }
     }
-
     public function __toString()
     {
         $repr = static::class;
@@ -71,7 +67,7 @@ class Node implements \Countable, \IteratorAggregate
         foreach ($this->attributes as $name => $value) {
             if (\is_callable($value)) {
                 $v = '\Closure';
-            } elseif ($value instanceof \Stringable) {
+            } elseif (is_object($value) && method_exists($value, '__toString')) {
                 $v = (string) $value;
             } else {
                 $v = str_replace("\n", '', var_export($value, true));
@@ -98,7 +94,6 @@ class Node implements \Countable, \IteratorAggregate
 
         return $repr;
     }
-
     /**
      * @return void
      */
@@ -108,17 +103,14 @@ class Node implements \Countable, \IteratorAggregate
             $compiler->subcompile($node);
         }
     }
-
     public function getTemplateLine(): int
     {
         return $this->lineno;
     }
-
     public function getNodeTag(): ?string
     {
         return $this->tag;
     }
-
     /**
      * @internal
      */
@@ -130,12 +122,10 @@ class Node implements \Countable, \IteratorAggregate
 
         $this->tag = $tag;
     }
-
     public function hasAttribute(string $name): bool
     {
         return \array_key_exists($name, $this->attributes);
     }
-
     public function getAttribute(string $name)
     {
         if (!\array_key_exists($name, $this->attributes)) {
@@ -154,7 +144,6 @@ class Node implements \Countable, \IteratorAggregate
 
         return $this->attributes[$name];
     }
-
     public function setAttribute(string $name, $value): void
     {
         $triggerDeprecation = \func_num_args() > 2 ? func_get_arg(2) : true;
@@ -169,17 +158,14 @@ class Node implements \Countable, \IteratorAggregate
 
         $this->attributes[$name] = $value;
     }
-
     public function deprecateAttribute(string $name, NameDeprecation $dep): void
     {
         $this->attributeNameDeprecations[$name] = $dep;
     }
-
     public function removeAttribute(string $name): void
     {
         unset($this->attributes[$name]);
     }
-
     /**
      * @param string|int $name
      */
@@ -187,7 +173,6 @@ class Node implements \Countable, \IteratorAggregate
     {
         return isset($this->nodes[$name]);
     }
-
     /**
      * @param string|int $name
      */
@@ -209,7 +194,6 @@ class Node implements \Countable, \IteratorAggregate
 
         return $this->nodes[$name];
     }
-
     /**
      * @param string|int $name
      */
@@ -230,7 +214,6 @@ class Node implements \Countable, \IteratorAggregate
         }
         $this->nodes[$name] = $node;
     }
-
     /**
      * @param string|int $name
      */
@@ -238,7 +221,6 @@ class Node implements \Countable, \IteratorAggregate
     {
         unset($this->nodes[$name]);
     }
-
     /**
      * @param string|int $name
      */
@@ -246,7 +228,6 @@ class Node implements \Countable, \IteratorAggregate
     {
         $this->nodeNameDeprecations[$name] = $dep;
     }
-
     /**
      * @return int
      */
@@ -255,17 +236,14 @@ class Node implements \Countable, \IteratorAggregate
     {
         return \count($this->nodes);
     }
-
     public function getIterator(): \Traversable
     {
         return new \ArrayIterator($this->nodes);
     }
-
     public function getTemplateName(): ?string
     {
         return $this->sourceContext ? $this->sourceContext->getName() : null;
     }
-
     public function setSourceContext(Source $source): void
     {
         $this->sourceContext = $source;
@@ -273,7 +251,6 @@ class Node implements \Countable, \IteratorAggregate
             $node->setSourceContext($source);
         }
     }
-
     public function getSourceContext(): ?Source
     {
         return $this->sourceContext;

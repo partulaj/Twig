@@ -120,7 +120,7 @@ final class HtmlExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function htmlCva(array|string $base = [], array $variants = [], array $compoundVariants = [], array $defaultVariant = []): Cva
+    public static function htmlCva($base = [], array $variants = [], array $compoundVariants = [], array $defaultVariant = []): Cva
     {
         return new Cva($base, $variants, $compoundVariants, $defaultVariant);
     }

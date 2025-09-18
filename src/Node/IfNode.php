@@ -20,7 +20,6 @@ use Twig\Compiler;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class IfNode extends Node
 {
     public function __construct(Node $tests, ?Node $else, int $lineno)
@@ -32,7 +31,6 @@ class IfNode extends Node
 
         parent::__construct($nodes, [], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);

@@ -19,14 +19,12 @@ use Twig\Compiler;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class FlushNode extends Node
 {
     public function __construct(int $lineno)
     {
         parent::__construct([], [], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);

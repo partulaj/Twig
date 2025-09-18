@@ -174,7 +174,7 @@ class Parser
                     $subparser->setParser($this);
                     $node = $subparser->parse($token);
                     if (!$node) {
-                        trigger_deprecation('twig/twig', '3.12', 'Returning "null" from "%s" is deprecated and forbidden by "TokenParserInterface".', $subparser::class);
+                        trigger_deprecation('twig/twig', '3.12', 'Returning "null" from "%s" is deprecated and forbidden by "TokenParserInterface".', get_class($subparser));
                     } else {
                         $node->setNodeTag($subparser->getTag());
                         $rv[] = $node;
@@ -342,7 +342,7 @@ class Parser
             ($node instanceof TextNode && !ctype_space($node->getAttribute('data')))
             || (!$node instanceof TextNode && !$node instanceof BlockReferenceNode && $node instanceof NodeOutputInterface)
         ) {
-            if (str_contains((string) $node, \chr(0xEF).\chr(0xBB).\chr(0xBF))) {
+            if (strpos((string) $node, \chr(0xEF).\chr(0xBB).\chr(0xBF)) !== false) {
                 $t = substr($node->getAttribute('data'), 3);
                 if ('' === $t || ctype_space($t)) {
                     // bypass empty nodes starting with a BOM

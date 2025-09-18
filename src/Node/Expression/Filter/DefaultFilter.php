@@ -33,8 +33,10 @@ use Twig\TwigTest;
  */
 class DefaultFilter extends FilterExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigFilter|ConstantExpression $filter, Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigFilter|\Twig\Node\Expression\ConstantExpression $filter
+     */
+    public function __construct(Node $node, $filter, Node $arguments, int $lineno)
     {
         if ($filter instanceof TwigFilter) {
             $name = $filter->getName();
@@ -43,7 +45,6 @@ class DefaultFilter extends FilterExpression
             $name = $filter->getAttribute('value');
             $default = new FilterExpression($node, new TwigFilter('default', [CoreExtension::class, 'default']), $arguments, $node->getTemplateLine());
         }
-
         if ('default' === $name && ($node instanceof NameExpression || $node instanceof GetAttrExpression)) {
             $test = new DefinedTest(clone $node, new TwigTest('defined'), new Node(), $node->getTemplateLine());
             $false = \count($arguments) ? $arguments->getNode('0') : new ConstantExpression('', $node->getTemplateLine());
@@ -52,7 +53,6 @@ class DefaultFilter extends FilterExpression
         } else {
             $node = $default;
         }
-
         parent::__construct($node, $filter, $arguments, $lineno);
     }
 

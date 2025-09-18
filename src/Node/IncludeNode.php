@@ -21,7 +21,6 @@ use Twig\Node\Expression\AbstractExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class IncludeNode extends Node implements NodeOutputInterface
 {
     public function __construct(AbstractExpression $expr, ?AbstractExpression $variables, bool $only, bool $ignoreMissing, int $lineno)
@@ -33,7 +32,6 @@ class IncludeNode extends Node implements NodeOutputInterface
 
         parent::__construct($nodes, ['only' => $only, 'ignore_missing' => $ignoreMissing], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
@@ -77,7 +75,6 @@ class IncludeNode extends Node implements NodeOutputInterface
             $compiler->raw(");\n");
         }
     }
-
     protected function addGetTemplate(Compiler $compiler)
     {
         $compiler
@@ -90,7 +87,6 @@ class IncludeNode extends Node implements NodeOutputInterface
             ->raw(')')
         ;
     }
-
     protected function addTemplateArguments(Compiler $compiler)
     {
         if (!$this->hasNode('variables')) {

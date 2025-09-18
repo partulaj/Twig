@@ -353,13 +353,13 @@ class Lexer
             $this->moveCursor($match[0]);
         }
         // punctuation
-        elseif (str_contains(self::PUNCTUATION, $this->code[$this->cursor])) {
+        elseif (strpos(self::PUNCTUATION, $this->code[$this->cursor]) !== false) {
             // opening bracket
-            if (str_contains('([{', $this->code[$this->cursor])) {
+            if (strpos('([{', $this->code[$this->cursor]) !== false) {
                 $this->brackets[] = [$this->code[$this->cursor], $this->lineno];
             }
             // closing bracket
-            elseif (str_contains(')]}', $this->code[$this->cursor])) {
+            elseif (strpos(')]}', $this->code[$this->cursor]) !== false) {
                 if (empty($this->brackets)) {
                     throw new SyntaxError(\sprintf('Unexpected "%s".', $this->code[$this->cursor]), $this->lineno, $this->source);
                 }

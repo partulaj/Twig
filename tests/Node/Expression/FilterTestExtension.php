@@ -19,8 +19,8 @@ class FilterTestExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('first_class_callable_static', self::staticMethod(...)),
-            new TwigFilter('first_class_callable_object', $this->objectMethod(...)),
+            new TwigFilter('first_class_callable_static', \Closure::fromCallable([self::class, 'staticMethod'])),
+            new TwigFilter('first_class_callable_object', \Closure::fromCallable([$this, 'objectMethod'])),
         ];
     }
 

@@ -17,13 +17,11 @@ use Twig\Compiler;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class CheckSecurityNode extends Node
 {
     private $usedFilters;
     private $usedTags;
     private $usedFunctions;
-
     /**
      * @param array<string, int> $usedFilters
      * @param array<string, int> $usedTags
@@ -37,7 +35,6 @@ class CheckSecurityNode extends Node
 
         parent::__construct();
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

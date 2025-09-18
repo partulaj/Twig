@@ -20,8 +20,10 @@ use Twig\TwigFilter;
 
 class FilterExpression extends CallExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, TwigFilter|ConstantExpression $filter, Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigFilter|\Twig\Node\Expression\ConstantExpression $filter
+     */
+    public function __construct(Node $node, $filter, Node $arguments, int $lineno)
     {
         if ($filter instanceof TwigFilter) {
             $name = $filter->getName();
@@ -31,15 +33,11 @@ class FilterExpression extends CallExpression
             $filterName = $filter;
             trigger_deprecation('twig/twig', '3.12', 'Not passing an instance of "TwigFilter" when creating a "%s" filter of type "%s" is deprecated.', $name, static::class);
         }
-
         parent::__construct(['node' => $node, 'filter' => $filterName, 'arguments' => $arguments], ['name' => $name, 'type' => 'filter'], $lineno);
-
         if ($filter instanceof TwigFilter) {
             $this->setAttribute('twig_callable', $filter);
         }
-
         $this->deprecateNode('filter', new NameDeprecation('twig/twig', '3.12'));
-
         $this->deprecateAttribute('needs_charset', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('needs_environment', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('needs_context', new NameDeprecation('twig/twig', '3.12'));

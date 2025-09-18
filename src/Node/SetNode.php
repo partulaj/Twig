@@ -20,7 +20,6 @@ use Twig\Node\Expression\ConstantExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class SetNode extends Node implements NodeCaptureInterface
 {
     public function __construct(bool $capture, Node $names, Node $values, int $lineno)
@@ -43,7 +42,6 @@ class SetNode extends Node implements NodeCaptureInterface
 
         parent::__construct(['names' => $names, 'values' => $values], ['capture' => $capture, 'safe' => $safe], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);

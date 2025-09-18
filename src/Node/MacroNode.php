@@ -20,11 +20,9 @@ use Twig\Error\SyntaxError;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class MacroNode extends Node
 {
     public const VARARGS_NAME = 'varargs';
-
     /**
      * @param BodyNode $body
      */
@@ -42,7 +40,6 @@ class MacroNode extends Node
 
         parent::__construct(['body' => $body, 'arguments' => $arguments], ['name' => $name], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

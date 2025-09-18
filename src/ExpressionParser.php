@@ -470,14 +470,14 @@ class ExpressionParser
         $function = $this->getFunction($name, $line);
 
         if ($function->getParserCallable()) {
-            $fakeNode = new Node(lineno: $line);
+            $fakeNode = new Node([], [], $line);
             $fakeNode->setSourceContext($this->parser->getStream()->getSourceContext());
 
             return ($function->getParserCallable())($this->parser, $fakeNode, $args, $line);
         }
 
         if (!isset($this->readyNodes[$class = $function->getNodeClass()])) {
-            $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
+            $this->readyNodes[$class] = (bool) (method_exists((new \ReflectionClass($class))->getConstructor(), 'getAttributes') ? (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class) : []);
         }
 
         if (!$ready = $this->readyNodes[$class]) {
@@ -548,7 +548,8 @@ class ExpressionParser
 
                 $filter = $this->getFilter('slice', $token->getLine());
                 $arguments = new Node([$arg, $length]);
-                $filter = new ($filter->getNodeClass())($node, $filter, $arguments, $token->getLine());
+                $className = $filter->getNodeClass();
+                $filter = new $className($node, $filter, $arguments, $token->getLine());
 
                 $stream->expect(Token::PUNCTUATION_TYPE, ']');
 
@@ -587,7 +588,7 @@ class ExpressionParser
 
             $ready = true;
             if (!isset($this->readyNodes[$class = $filter->getNodeClass()])) {
-                $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
+                $this->readyNodes[$class] = (bool) (method_exists((new \ReflectionClass($class))->getConstructor(), 'getAttributes') ? (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class) : []);
             }
 
             if (!$ready = $this->readyNodes[$class]) {
@@ -740,7 +741,7 @@ class ExpressionParser
 
         $ready = $test instanceof TwigTest;
         if (!isset($this->readyNodes[$class = $test->getNodeClass()])) {
-            $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
+            $this->readyNodes[$class] = (bool) (method_exists((new \ReflectionClass($class))->getConstructor(), 'getAttributes') ? (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class) : []);
         }
 
         if (!$ready = $this->readyNodes[$class]) {

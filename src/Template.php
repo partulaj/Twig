@@ -103,7 +103,10 @@ abstract class Template
         return $this->parents[$parent];
     }
 
-    protected function doGetParent(array $context): bool|string|self|TemplateWrapper
+    /**
+     * @return bool|string|$this|\Twig\TemplateWrapper
+     */
+    protected function doGetParent(array $context)
     {
         return false;
     }

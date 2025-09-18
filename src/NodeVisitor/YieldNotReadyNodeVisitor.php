@@ -37,7 +37,7 @@ final class YieldNotReadyNodeVisitor implements NodeVisitorInterface
             return $node;
         }
 
-        if (!$this->yieldReadyNodes[$class] = (bool) (new \ReflectionClass($class))->getAttributes(YieldReady::class)) {
+        if (!$this->yieldReadyNodes[$class] = (bool) (method_exists(new \ReflectionClass($class), 'getAttributes') ? (new \ReflectionClass($class))->getAttributes(YieldReady::class) : [])) {
             if ($this->useYield) {
                 throw new \LogicException(\sprintf('You cannot enable the "use_yield" option of Twig as node "%s" is not marked as ready for it; please make it ready and then flag it with the #[YieldReady] attribute.', $class));
             }

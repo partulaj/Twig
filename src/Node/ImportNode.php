@@ -21,7 +21,6 @@ use Twig\Node\Expression\NameExpression;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class ImportNode extends Node
 {
     /**
@@ -38,7 +37,6 @@ class ImportNode extends Node
 
         parent::__construct(['expr' => $expr, 'var' => $var], ['global' => $global], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         $compiler

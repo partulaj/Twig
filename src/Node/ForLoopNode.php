@@ -19,14 +19,12 @@ use Twig\Compiler;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-#[YieldReady]
 class ForLoopNode extends Node
 {
     public function __construct(int $lineno)
     {
         parent::__construct([], ['with_loop' => false, 'ifexpr' => false, 'else' => false], $lineno);
     }
-
     public function compile(Compiler $compiler): void
     {
         if ($this->getAttribute('else')) {

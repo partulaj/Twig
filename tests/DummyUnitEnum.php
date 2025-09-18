@@ -2,8 +2,8 @@
 
 namespace Twig\Tests;
 
-enum DummyUnitEnum
+class DummyUnitEnum
 {
-    case BAR;
-    case BAZ;
+    public const BAR = 'bar';
+    public const BAZ = 'baz';
 }

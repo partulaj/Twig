@@ -18,6 +18,9 @@ namespace Twig\Extra\Html;
  */
 final class Cva
 {
+    private array $variants = [];
+    private array $compoundVariants = [];
+    private array $defaultVariants = [];
     /**
      * @var list<string|null>
      */
@@ -27,7 +30,13 @@ final class Cva
      * @param string|list<string|null> $base The base classes to apply to the component
      */
     public function __construct(
-        string|array $base = [],
+        $base = [],
+        array $variants = [],
+
+        array $compoundVariants = [],
+
+        array $defaultVariants = []
+    ) {
         /**
          * The variants to apply based on recipes.
          *
@@ -42,8 +51,7 @@ final class Cva
          *
          * @var array<string, array<string, string|list<string>>>
          */
-        private array $variants = [],
-
+        $this->variants = $variants;
         /**
          * The compound variants to apply based on recipes.
          *
@@ -62,8 +70,7 @@ final class Cva
          *
          * @var array<array<string, string|array<string>>>
          */
-        private array $compoundVariants = [],
-
+        $this->compoundVariants = $compoundVariants;
         /**
          * The default variants to apply if specific recipes aren't provided.
          *
@@ -74,8 +81,7 @@ final class Cva
          *
          * @var array<string, string>
          */
-        private array $defaultVariants = [],
-    ) {
+        $this->defaultVariants = $defaultVariants;
         $this->base = (array) $base;
     }
 
@@ -89,23 +95,23 @@ final class Cva
                 $recipeValue = $recipeValue ? 'true' : 'false';
             }
             $recipeClasses = $this->variants[$recipeName][$recipeValue] ?? [];
-            $classes = [...$classes, ...(array) $recipeClasses];
+            $classes = array_merge($classes, (array) $recipeClasses);
         }
 
         // Resolve compound variants
         foreach ($this->compoundVariants as $compound) {
             $compoundClasses = $this->resolveCompoundVariant($compound, $recipes) ?? [];
-            $classes = [...$classes, ...$compoundClasses];
+            $classes = array_merge($classes, $compoundClasses);
         }
 
         // Apply default variants if specific recipes aren't provided
         foreach ($this->defaultVariants as $defaultVariantName => $defaultVariantValue) {
             if (!isset($recipes[$defaultVariantName])) {
                 $variantClasses = $this->variants[$defaultVariantName][$defaultVariantValue] ?? [];
-                $classes = [...$classes, ...(array) $variantClasses];
+                $classes = array_merge($classes, (array) $variantClasses);
             }
         }
-        $classes = [...$classes, ...array_values($additionalClasses)];
+        $classes = array_merge($classes, array_values($additionalClasses));
 
         $classes = implode(' ', array_filter($classes, 'is_string'));
         $classes = preg_split('#\s+#', $classes, -1, \PREG_SPLIT_NO_EMPTY) ?: [];

@@ -19,27 +19,25 @@ use Twig\TwigTest;
 
 class TestExpression extends CallExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(Node $node, string|TwigTest $test, ?Node $arguments, int $lineno)
+    /**
+     * @param string|\Twig\TwigTest $test
+     */
+    public function __construct(Node $node, $test, ?Node $arguments, int $lineno)
     {
         $nodes = ['node' => $node];
         if (null !== $arguments) {
             $nodes['arguments'] = $arguments;
         }
-
         if ($test instanceof TwigTest) {
             $name = $test->getName();
         } else {
             $name = $test;
             trigger_deprecation('twig/twig', '3.12', 'Not passing an instance of "TwigTest" when creating a "%s" test of type "%s" is deprecated.', $name, static::class);
         }
-
         parent::__construct($nodes, ['name' => $name, 'type' => 'test'], $lineno);
-
         if ($test instanceof TwigTest) {
             $this->setAttribute('twig_callable', $test);
         }
-
         $this->deprecateAttribute('arguments', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('callable', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('is_variadic', new NameDeprecation('twig/twig', '3.12'));

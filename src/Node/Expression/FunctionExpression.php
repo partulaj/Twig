@@ -19,8 +19,10 @@ use Twig\TwigFunction;
 
 class FunctionExpression extends CallExpression
 {
-    #[FirstClassTwigCallableReady]
-    public function __construct(TwigFunction|string $function, Node $arguments, int $lineno)
+    /**
+     * @param \Twig\TwigFunction|string $function
+     */
+    public function __construct($function, Node $arguments, int $lineno)
     {
         if ($function instanceof TwigFunction) {
             $name = $function->getName();
@@ -28,13 +30,10 @@ class FunctionExpression extends CallExpression
             $name = $function;
             trigger_deprecation('twig/twig', '3.12', 'Not passing an instance of "TwigFunction" when creating a "%s" function of type "%s" is deprecated.', $name, static::class);
         }
-
         parent::__construct(['arguments' => $arguments], ['name' => $name, 'type' => 'function', 'is_defined_test' => false], $lineno);
-
         if ($function instanceof TwigFunction) {
             $this->setAttribute('twig_callable', $function);
         }
-
         $this->deprecateAttribute('needs_charset', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('needs_environment', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('needs_context', new NameDeprecation('twig/twig', '3.12'));

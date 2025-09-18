@@ -16,7 +16,7 @@ namespace Twig;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  */
-class Markup implements \Countable, \JsonSerializable, \Stringable
+class Markup implements \Countable, \JsonSerializable
 {
     private $content;
     private $charset;

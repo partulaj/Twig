@@ -459,7 +459,10 @@ class TemplateForTest extends Template
         return new Source('', $this->getTemplateName());
     }
 
-    protected function doGetParent(array $context): bool|string|Template|TemplateWrapper
+    /**
+     * @return bool|string|\Twig\Template|\Twig\TemplateWrapper
+     */
+    protected function doGetParent(array $context)
     {
         return false;
     }

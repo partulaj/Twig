@@ -2,8 +2,8 @@
 
 namespace Twig\Tests;
 
-enum DummyBackedEnum: string
+class DummyBackedEnum
 {
-    case FOO = 'foo';
-    case BAR = 'bar';
+    public const FOO = 'foo';
+    public const BAR = 'bar';
 }

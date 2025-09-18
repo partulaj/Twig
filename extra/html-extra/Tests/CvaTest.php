@@ -622,8 +622,10 @@ class CvaTest extends TestCase
 
     /**
      * @dataProvider provideAdditionalClassesCases
+     * @param string|mixed[] $base
+     * @param mixed[]|string $additionals
      */
-    public function testAdditionalClasses(string|array $base, array|string $additionals, string $expected)
+    public function testAdditionalClasses($base, $additionals, string $expected)
     {
         $cva = new Cva($base);
         if (!$additionals) {
